@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Клиент: {{ client.name }}{% endblock %}
+{% block content %}
+<p><a href="/web/admin/clients">← Назад к списку</a></p>
+
+<article>
+    <header><h2>{{ client.name }}</h2></header>
+    <p><strong>Client ID:</strong> <code>{{ client.client_id }}</code></p>
+    <p><strong>Тип:</strong> {{ 'Конфиденциальный' if client.is_confidential else 'Публичный' }}</p>
+    <p><strong>Статус:</strong>
+        {% if client.is_active %}
+            <span style="color: green; font-weight: bold;">Активен</span>
+        {% else %}
+            <span style="color: red; font-weight: bold;">Отключен</span>
+        {% endif %}
+    </p>
+    <p><strong>Redirect URIs:</strong><br>
+        {% for uri in client.redirect_uris %}<code>{{ uri }}</code><br>{% endfor %}
+    </p>
+    <p><strong>Scopes:</strong> {{ client.scopes|join(', ') }}</p>
+    <p><strong>Grant Types:</strong> {{ client.grant_types|join(', ') }}</p>
+
+    <hr>
+
+    <!-- БЛОК УПРАВЛЕНИЯ -->
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+
+        <!-- Кнопка ротации секрета (только для конфиденциальных) -->
+        {% if client.is_confidential %}
+        <form method="post" action="/web/admin/clients/{{ client.client_id }}/rotate_secret" style="margin: 0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="secondary outline"
+                    onclick="return confirm('Старый секрет перестанет работать. Продолжить?')">
+                Ротировать секрет
+            </button>
+        </form>
+        {% endif %}
+
+    </div>
+
+
+    <!-- ОТЗЫВ ПРАВ ДОСТУПА -->
+    <h4>Управление доступом</h4>
+    <form method="post" action="/web/admin/clients/{{ client.client_id }}/revoke_all_consents" style="margin: 0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" class="outline" style="color: #d9534f; border-color: #d9534f;"
+                onclick="return confirm('Отозвать права доступа для этого приложения?')">
+            Отозвать права доступа
+        </button>
+    </form>
+</article>
+{% endblock %}

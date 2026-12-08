@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<article style="max-width: 400px; margin: 0 auto;">
+    <h2>Регистрация</h2>
+    
+    <form method="post" action="/web/register">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        
+        <label>Email
+            <input type="email" name="email" value="{{ email or '' }}" required>
+            {% if errors.email %}<small style="color: red;">{{ errors.email }}</small>{% endif %}
+        </label>
+        
+        <label>Пароль
+            <input type="password" name="password" required>
+            {% if errors.password %}<small style="color: red;">{{ errors.password }}</small>{% endif %}
+        </label>
+        
+        <label>Повторите пароль
+            <input type="password" name="password_confirm" required>
+            {% if errors.password_confirm %}<small style="color: red;">{{ errors.password_confirm }}</small>{% endif %}
+        </label>
+        
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+    <p style="text-align: center; margin-top: 1rem;">
+        Уже есть аккаунт? <a href="/web/login">Войти</a>
+    </p>
+</article>
+{% endblock %}

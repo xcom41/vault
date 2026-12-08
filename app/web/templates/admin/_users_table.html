@@ -1,0 +1,28 @@
+<figure>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Роль</th>
+            <th>Статус</th>
+            <th>Создан</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.email }}</td>
+            <td>{% if u.is_admin %}<mark>Админ</mark>{% else %}Юзер{% endif %}</td>
+            <td>{% if u.is_active %}<span style="color: green;">Активен</span>{% else %}<span style="color: red;">Заблокирован</span>{% endif %}</td>
+            <td>{{ u.created_at.strftime('%d.%m.%Y') }}</td>
+            <td><a href="/web/admin/users/{{ u.id }}">Подробнее →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">Пользователи не найдены.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</figure>

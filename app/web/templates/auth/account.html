@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Аккаунт{% endblock %}
+{% block content %}
+<h2>Мой профиль</h2>
+<p><strong>Email:</strong> {{ current_user.email }}</p>
+<p><strong>Дата регистрации:</strong> {{ current_user.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+<p><strong>Статус:</strong> {% if current_user.is_admin %}Администратор{% else %}Пользователь{% endif %}</p>
+
+<hr>
+<h3>Безопасность</h3>
+<ul>
+    <li><a href="/web/account/sessions">Мои активные сессии</a></li>
+    <li><a href="/web/account/security">Сменить пароль</a></li>
+</ul>
+{% endblock %}

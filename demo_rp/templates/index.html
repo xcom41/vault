@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Demo RP</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 50px auto; text-align: center; }
+        .btn { padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; display: inline-block; margin: 10px; border: none; cursor: pointer; font-size: 16px;}
+        .btn-logout { background: #dc3545; }
+        .card { border: 1px solid #ccc; padding: 20px; border-radius: 8px; background: #f9f9f9; }
+    </style>
+</head>
+<body>
+    <h1>Demo Relying Party</h1>
+
+    {% if user %}
+        <div class="card">
+            <h2>Вы успешно вошли!</h2>
+            <p><strong>Email:</strong> {{ user.email }}</p>
+            <p><strong>Sub (ID):</strong> {{ user.sub }}</p>
+            {% if user.name %}
+                <p><strong>Name:</strong> {{ user.name }}</p>
+            {% endif %}
+        </div>
+        <form action="/logout" method="post">
+            <button type="submit" class="btn btn-logout">Выйти</button>
+        </form>
+    {% else %}
+        <p>Привет! Нажми кнопку ниже, чтобы авторизоваться через Vault.</p>
+        <a href="/login" class="btn">Войти через Vault</a>
+    {% endif %}
+</body>
+</html>

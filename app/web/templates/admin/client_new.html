@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Новый клиент{% endblock %}
+{% block content %}
+<p><a href="/web/admin/clients">← Назад к списку</a></p>
+<article style="max-width: 600px; margin: 0 auto;">
+    <h2>Создать OAuth Клиента</h2>
+    <form method="post" action="/web/admin/clients/new">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        
+        <label>Название приложения
+            <input type="text" name="name" required placeholder="Имя клиента">
+        </label>
+        
+        <label>Redirect URIs (через пробел)
+            <input type="text" name="redirect_uris" required value="http://localhost:8000/demo/callback">
+        </label>
+        
+        <label>Scopes (через пробел)
+            <input type="text" name="scopes" value="openid profile email">
+        </label>
+        
+        <label>Grant Types (через пробел)
+            <input type="text" name="grant_types" value="authorization_code refresh_token">
+        </label>
+        
+        <label>
+            <input type="checkbox" name="is_confidential" value="true" checked>
+            Конфиденциальный (использует client_secret)
+        </label>
+        
+        <button type="submit">Создать</button>
+    </form>
+</article>
+{% endblock %}

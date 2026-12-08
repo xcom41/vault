@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Авторизация{% endblock %}
+{% block content %}
+<article style="max-width: 500px; margin: 2rem auto; text-align: center;">
+    <header>
+        <h2>Запрос доступа</h2>
+    </header>
+    
+    <div style="font-size: 3rem; margin: 1rem 0;">🔑</div>
+    
+    <h3>Приложение <strong>{{ client.name }}</strong></h3>
+    <p>запрашивает доступ к вашему аккаунту Vault.</p>
+    
+    <hr>
+    
+    <div style="text-align: left; background: var(--pico-card-background-color); padding: 1rem; border-radius: 8px; margin: 1.5rem 0;">
+        <p><strong>Это приложение получит:</strong></p>
+        <ul>
+            {% for scope in scopes_info %}
+            <li><strong>{{ scope.name }}</strong> — {{ scope.desc }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    
+    <p style="font-size: 0.9em; color: gray;">
+        Вы сможете отозвать доступ в любой момент в настройках профиля.
+    </p>
+    
+    <form method="post" action="/web/consent" style="display: flex; gap: 1rem; justify-content: center;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="request_id" value="{{ request_id }}">
+        
+        <button type="submit" name="decision" value="deny" class="secondary outline">Отклонить</button>
+        <button type="submit" name="decision" value="allow">Разрешить</button>
+    </form>
+</article>
+{% endblock %}

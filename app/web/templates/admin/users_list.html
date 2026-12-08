@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<h2>Пользователи ({{ total_count }})</h2>
+
+<form method="get" action="/web/admin/users" style="display: flex; gap: 10px; margin-bottom: 20px;">
+    <input type="search" id="user-search" name="q" value="{{ q }}" placeholder="Поиск по email...">
+    <button type="submit">Найти</button>
+</form>
+
+<div id="users-table-container">
+    {% include "admin/_users_table.html" %}
+</div>
+
+{% if total_pages > 1 %}
+<nav>
+    <ul>
+        {% if page > 1 %}
+        <li><a href="?q={{ q }}&page={{ page - 1 }}">← Назад</a></li>
+        {% endif %}
+        <li>Страница {{ page }} из {{ total_pages }}</li>
+        {% if page < total_pages %}
+        <li><a href="?q={{ q }}&page={{ page + 1 }}">Вперед →</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

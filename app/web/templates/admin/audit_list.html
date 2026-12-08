@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Аудит{% endblock %}
+{% block content %}
+<h2>Аудит ({{ total_count }} событий)</h2>
+
+<!-- Фильтры -->
+<form method="get" action="/web/admin/audit" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: flex-end;">
+    <div style="flex: 1; min-width: 200px;">
+        <label>Тип события
+            <input type="text" name="event_type" value="{{ event_type }}" placeholder="например: user.login">
+        </label>
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+        <label>ID актора
+            <input type="text" name="actor_id" value="{{ actor_id }}">
+        </label>
+    </div>
+    <div style="flex: 1; min-width: 150px;">
+        <label>IP
+            <input type="text" name="ip" value="{{ ip }}">
+        </label>
+    </div>
+    <div>
+        <button type="submit">Фильтровать</button>
+        <a href="/web/admin/audit/export?event_type={{ event_type }}&actor_id={{ actor_id }}&ip={{ ip }}" role="button" class="secondary">Экспорт CSV</a>
+    </div>
+</form>
+
+<figure>
+<table>
+    <thead>
+        <tr>
+            <th>Время</th>
+            <th>Событие</th>
+            <th>Актор</th>
+            <th>IP</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in events %}
+        <tr>
+            <td>{{ e.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+            <td><code>{{ e.event_type }}</code></td>
+            <td>{{ e.actor_id or 'Система' }}</td>
+            <td>{{ e.ip or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">События не найдены.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</figure>
+
+<!-- Пагинация -->
+{% if total_pages > 1 %}
+<nav>
+    <ul>
+        {% if page > 1 %}
+        <li><a href="?event_type={{ event_type }}&actor_id={{ actor_id }}&ip={{ ip }}&page={{ page - 1 }}">← Назад</a></li>
+        {% endif %}
+        <li>Страница {{ page }} из {{ total_pages }}</li>
+        {% if page < total_pages %}
+        <li><a href="?event_type={{ event_type }}&actor_id={{ actor_id }}&ip={{ ip }}&page={{ page + 1 }}">Вперед →</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

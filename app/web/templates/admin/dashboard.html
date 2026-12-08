@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель{% endblock %}
+{% block content %}
+<h2>Дашборд</h2>
+
+<div class="grid" id="dashboard-stats">
+    <article>
+        <header><strong>Пользователи</strong></header>
+        <h1 id="stat-users" style="margin-bottom: 0;">{{ stats.users }}</h1>
+        <small>Всего в системе</small>
+    </article>
+    <article>
+        <header><strong>OAuth Клиенты</strong></header>
+        <h1 id="stat-clients" style="margin-bottom: 0;">{{ stats.clients }}</h1>
+        <small>Зарегистрировано</small>
+    </article>
+    <article>
+        <header><strong>Активные сессии</strong></header>
+        <h1 id="stat-sessions" style="margin-bottom: 0;">{{ stats.active_sessions }}</h1>
+        <small>В реальном времени</small>
+    </article>
+    <article>
+        <header><strong>События (24ч)</strong></header>
+        <h1 style="margin-bottom: 0;">{{ stats.events_24h }}</h1>
+        <small>Аудит безопасности</small>
+    </article>
+</div>
+
+<hr>
+{% endblock %}

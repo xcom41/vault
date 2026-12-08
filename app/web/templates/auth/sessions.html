@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Мои сессии{% endblock %}
+{% block content %}
+<h2>Активные сессии</h2>
+<p><a href="/web/account">← Назад в профиль</a></p>
+
+<figure>
+<table>
+    <thead>
+        <tr>
+            <th>Устройство</th>
+            <th>IP</th>
+            <th>Последняя активность</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in sessions %}
+        <tr>
+            <td>
+                {{ s.device }}
+                {% if s.is_current %}
+                    <mark style="background-color: #d1ecf1; color: #0c5460; padding: 2px 6px; font-size: 0.8em; border-radius: 4px;">эта сессия</mark>
+                {% endif %}
+            </td>
+            <td>{{ s.ip }}</td>
+            <td>
+                {{ s.last_seen_at.strftime('%d.%m.%Y %H:%M') }}<br>
+                <small style="color: gray;">Создана: {{ s.created_at.strftime('%d.%m.%Y') }}</small>
+            </td>
+            <td>
+                {% if not s.is_current %}
+                <form method="post" action="/web/account/sessions/{{ s.id }}/revoke" style="margin: 0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button type="submit" class="outline secondary" style="padding: 0.2rem 0.5rem; font-size: 0.8em;" onclick="return confirm('Завершить эту сессию?')">Завершить</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" style="text-align: center;">У вас нет активных сессий (кроме текущей).</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</figure>
+{% endblock %}

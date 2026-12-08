@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="{{ theme|default(request.cookies.get('theme', 'light')) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ app_name|default('Vault') }}{% endblock %}</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <header class="container">
+        <nav>
+            <ul>
+                <li>
+                    <a href="/web/account" class="contrast" style="font-weight: bold; font-size: 1.2rem;">
+                        🔐 {{ app_name|default('Vault') }}
+                    </a>
+                </li>
+            </ul>
+            <ul>
+                <!-- Кнопка темы -->
+                <li>
+                    <a href="#" id="theme-toggle" role="button" class="outline secondary" style="padding: 0.3rem 0.6rem; border: none;" aria-label="Сменить тему">
+                        🌓
+                    </a>
+                </li>
+
+                {% if current_user %}
+                    <li><a href="/web/account" class="secondary">Аккаунт</a></li>
+                    {% if current_user.is_admin %}
+                        <li><a href="/web/admin" class="secondary">Админка</a></li>
+                    {% endif %}
+                    <li>
+                        <form method="post" action="/web/logout" style="margin: 0;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button type="submit" class="outline secondary" style="padding: 0.4rem 1rem; margin: 0;">Выйти</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><a href="/web/login" class="secondary">Войти</a></li>
+                    <li><a href="/web/register" class="contrast">Регистрация</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% if request.url.path.startswith('/web/admin') %}
+        <nav style="margin-bottom: 20px; background: var(--pico-card-background-color); padding: 10px 20px; border-radius: 8px;">
+            <ul>
+                <li><a href="/web/admin" {% if request.url.path == '/web/admin' %}aria-current="page"{% endif %}>📊 Дашборд</a></li>
+                <li><a href="/web/admin/users" {% if '/users' in request.url.path %}aria-current="page"{% endif %}>👥 Пользователи</a></li>
+                <li><a href="/web/admin/clients" {% if '/clients' in request.url.path %}aria-current="page"{% endif %}>🔑 Клиенты</a></li>
+                <li><a href="/web/admin/audit" {% if '/audit' in request.url.path %}aria-current="page"{% endif %}>📝 Аудит</a></li>
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% set messages = pop_flashed_messages(request) %}
+        {% if messages %}
+            <div id="flash-messages">
+                {% for msg in messages %}
+                    <article class="flash flash--{{ msg.category }}" style="padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                        {{ msg.message }}
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container" style="text-align: center; margin-top: 4rem; padding-bottom: 2rem; color: var(--pico-muted-color);">
+        <small>
+            &copy; 2026 {{ app_name|default('Vault') }} v{{ version|default('1.0') }} — Лабораторная работа №4
+        </small>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Пользователь #{{ user_obj.id }}{% endblock %}
+{% block content %}
+<p><a href="/web/admin/users">← Назад к списку</a></p>
+
+<div class="grid">
+    <article>
+        <header><strong>Профиль</strong></header>
+        <p><strong>Email:</strong> {{ user_obj.email }}</p>
+        <p><strong>ID:</strong> {{ user_obj.id }}</p>
+        <p><strong>Роль:</strong> {% if user_obj.is_admin %}Администратор{% else %}Пользователь{% endif %}</p>
+        <p><strong>Статус:</strong> {{ 'Активен' if user_obj.is_active else 'Заблокирован' }}</p>
+        <p><strong>Регистрация:</strong> {{ user_obj.created_at.strftime('%d.%m.%Y %H:%M') }}</p>
+    </article>
+
+    <article>
+        <header><strong>Действия</strong></header>
+        <p>Активных сессий: <strong>{{ active_sessions }}</strong></p>
+        
+        <form method="post" action="/web/admin/users/{{ user_obj.id }}/toggle_active" style="margin-bottom: 10px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if user_obj.is_active %}
+                <button type="submit" class="outline" style="color: red; border-color: red; width: 100%;" onclick="return confirm('Точно заблокировать?')">Заблокировать</button>
+            {% else %}
+                <button type="submit" class="outline" style="color: green; border-color: green; width: 100%;">Разблокировать</button>
+            {% endif %}
+        </form>
+
+        <form method="post" action="/web/admin/users/{{ user_obj.id }}/revoke_sessions">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="outline secondary" style="width: 100%;" onclick="return confirm('Завершить ВСЕ сессии пользователя?')">Завершить все сессии</button>
+        </form>
+    </article>
+</div>
+
+<h3>Аудит пользователя (последние 20)</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Время</th>
+            <th>Событие</th>
+            <th>IP</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in events %}
+        <tr>
+            <td>{{ e.created_at.strftime('%d.%m %H:%M') }}</td>
+            <td><code>{{ e.event_type }}</code></td>
+            <td>{{ e.ip or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">Событий нет.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

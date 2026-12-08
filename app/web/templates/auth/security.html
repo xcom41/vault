@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Безопасность{% endblock %}
+{% block content %}
+<h2>Смена пароля</h2>
+<p><a href="/web/account">← Назад в профиль</a></p>
+
+<article style="max-width: 500px; margin: 0 auto;">
+    <form method="post" action="/web/account/security">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        
+        <label>Текущий пароль
+            <input type="password" name="old_password" required>
+            {% if errors.get('old_password') %}<small style="color: red;">{{ errors.old_password }}</small>{% endif %}
+        </label>
+        
+        <label>Новый пароль
+            <input type="password" name="new_password" required>
+            {% if errors.get('new_password') %}<small style="color: red;">{{ errors.new_password }}</small>{% endif %}
+        </label>
+        
+        <label>Повторите новый пароль
+            <input type="password" name="new_password_confirm" required>
+            {% if errors.get('new_password_confirm') %}<small style="color: red;">{{ errors.new_password_confirm }}</small>{% endif %}
+        </label>
+        
+        <button type="submit">Изменить пароль</button>
+    </form>
+</article>
+{% endblock %}

@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
+from app.core.security.jwt_rsa import sign_access_token
 from app.audit.service import write_event
 from app.auth.schemas import Credentials, MeResponse, TokenResponse
 from app.core.deps import get_current_user
-from app.core.jwt import create_access_token
 from app.core.passwords import WeakPasswordError, hash_password, validate_policy, verify_password
 from app.db.session import get_db
 from app.models.user import User
@@ -34,7 +34,10 @@ def register(creds: Credentials, request: Request, db: Session = Depends(get_db)
         user_agent=request.headers.get("user-agent"),
         metadata={"email": user.email},
     )
-    return TokenResponse(access_token=create_access_token(user.email))
+
+    # ИСПОЛЬЗУЕМ RS256. Передаем тестовый client_id и scope
+    token = sign_access_token(sub=user.email, client_id="vault-internal", scopes="openid")
+    return TokenResponse(access_token=token)
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -55,7 +58,10 @@ def login(creds: Credentials, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     write_event(db, "user.login.success", actor_id=user.id, ip=ip, user_agent=ua)
-    return TokenResponse(access_token=create_access_token(user.email))
+
+    # ИСПОЛЬЗУЕМ RS256 (передаем параметры)
+    token = sign_access_token(sub=user.email, client_id="vault-internal", scopes="openid")
+    return TokenResponse(access_token=token)
 
 
 @router.get("/me", response_model=MeResponse)

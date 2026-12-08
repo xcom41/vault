@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}OAuth Клиенты{% endblock %}
+{% block content %}
+<h2>OAuth Клиенты ({{ total_count }})</h2>
+<p><a href="/web/admin/clients/new" role="button">+ Создать клиента</a></p>
+
+<form method="get" action="/web/admin/clients" style="display: flex; gap: 10px; margin-bottom: 20px;">
+    <input type="search" name="q" value="{{ q }}" placeholder="Поиск по названию...">
+    <button type="submit">Найти</button>
+</form>
+
+<figure>
+<table>
+    <thead>
+        <tr>
+            <th>Название</th>
+            <th>Client ID</th>
+            <th>Тип</th>
+            <th>Статус</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in clients %}
+        <tr>
+            <td><strong>{{ c.name }}</strong></td>
+            <td><code>{{ c.client_id[:8] }}...</code></td>
+            <td>{% if c.is_confidential %}Конфиденциальный{% else %}Публичный{% endif %}</td>
+            <td>{% if c.is_active %}Активен{% else %}Отключен{% endif %}</td>
+            <td><a href="/web/admin/clients/{{ c.client_id }}">Детали →</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">Клиенты не найдены.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</figure>
+
+{% if total_pages > 1 %}
+<nav><ul>
+    {% if page > 1 %}<li><a href="?q={{ q }}&page={{ page - 1 }}">← Назад</a></li>{% endif %}
+    <li>Страница {{ page }} из {{ total_pages }}</li>
+    {% if page < total_pages %}<li><a href="?q={{ q }}&page={{ page + 1 }}">Вперед →</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}
